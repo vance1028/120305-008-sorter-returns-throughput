@@ -1,0 +1,140 @@
+{
+  "lines": [
+    {
+      "id": "main",
+      "merge": "R",
+      "slots": 3
+    },
+    {
+      "id": "loop",
+      "merge": "R",
+      "slots": 3
+    },
+    {
+      "id": "aux",
+      "merge": null,
+      "slots": 1
+    }
+  ],
+  "sorter": [
+    {
+      "id": "g1",
+      "kind": "passed",
+      "unit": "main",
+      "boot": "a",
+      "slot": 2,
+      "at": 3
+    },
+    {
+      "id": "g2",
+      "kind": "diverterAck",
+      "unit": "main",
+      "boot": "a",
+      "slot": 2,
+      "at": 4,
+      "route": "C1"
+    },
+    {
+      "id": "g3",
+      "kind": "return",
+      "unit": "loop",
+      "boot": "u1",
+      "slot": 2,
+      "at": 7,
+      "parcel": "P1"
+    },
+    {
+      "id": "g4",
+      "kind": "passed",
+      "unit": "main",
+      "boot": "b",
+      "slot": 2,
+      "at": 8
+    },
+    {
+      "id": "g5",
+      "kind": "passed",
+      "unit": "main",
+      "boot": "a",
+      "slot": 2,
+      "at": 5
+    }
+  ],
+  "orders": [
+    {
+      "id": "Q1",
+      "mustGroup": true,
+      "parcels": [
+        "P1",
+        "P2"
+      ],
+      "window": [
+        0,
+        14
+      ],
+      "qty": 2
+    },
+    {
+      "id": "Q2",
+      "mustGroup": false,
+      "parcels": [
+        "P3"
+      ],
+      "window": [
+        4,
+        18
+      ],
+      "qty": 1
+    }
+  ],
+  "chutes": [
+    {
+      "id": "d1",
+      "kind": "full",
+      "cage": "C1",
+      "at": 6
+    },
+    {
+      "id": "d2",
+      "kind": "docked",
+      "cage": "C2",
+      "order": "Q1",
+      "idIn": [
+        "P1"
+      ],
+      "at": 13
+    }
+  ],
+  "manual": [
+    {
+      "id": "m1",
+      "kind": "lift",
+      "slot": 2,
+      "parcel": "P1",
+      "at": 10
+    }
+  ],
+  "entry": [
+    {
+      "id": "en1",
+      "kind": "placed",
+      "parcel": "P1",
+      "line": "main",
+      "at": 3
+    },
+    {
+      "id": "en2",
+      "kind": "waiting",
+      "parcel": "P2",
+      "line": "main",
+      "at": 8
+    },
+    {
+      "id": "en3",
+      "kind": "placed",
+      "parcel": "P3",
+      "line": "aux",
+      "at": 9
+    }
+  ]
+}
