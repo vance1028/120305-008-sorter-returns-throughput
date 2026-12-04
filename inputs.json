@@ -195,7 +195,9 @@
       "acceptedAt": 2,
       "preferredUntil": 14,
       "fallbackUntil": 18,
-      "fallbackAllowed": true
+      "fallbackAllowed": true,
+      "fallbackRequiresAcceptance": true,
+      "compensationIfLate": "make-up-slot"
     },
     {
       "id": "q2-early",
@@ -203,7 +205,8 @@
       "acceptedAt": 8,
       "preferredUntil": 14,
       "fallbackUntil": 18,
-      "fallbackAllowed": false
+      "fallbackAllowed": false,
+      "compensationIfLate": "refund"
     }
   ],
   "dockSlots": [
@@ -216,7 +219,8 @@
         11,
         14
       ],
-      "uses": 1
+      "uses": 1,
+      "shift": "peak"
     },
     {
       "id": "dock-west",
@@ -227,7 +231,159 @@
         16,
         18
       ],
-      "uses": 1
+      "uses": 1,
+      "shift": "late"
+    }
+  ],
+  "allocatorFacts": [
+    {
+      "id": "a1",
+      "kind": "cage-window-available",
+      "dock": "dock-east",
+      "at": 11,
+      "acceptedOrder": null
+    },
+    {
+      "id": "a2",
+      "kind": "operator-held",
+      "parcel": "P1",
+      "from": "loop",
+      "at": 11,
+      "holder": "lead"
+    },
+    {
+      "id": "a3",
+      "kind": "ready-together",
+      "order": "Q1",
+      "parcels": [
+        "P1",
+        "P2"
+      ],
+      "holder": "lead",
+      "at": 11
+    },
+    {
+      "id": "a4",
+      "kind": "ready-together",
+      "order": "Q2",
+      "parcels": [
+        "P3"
+      ],
+      "holder": "aux-lead",
+      "at": 11
+    },
+    {
+      "id": "a5",
+      "kind": "fallback-can-offer",
+      "order": "Q1",
+      "dock": "dock-west",
+      "at": 11
+    },
+    {
+      "id": "a6",
+      "kind": "exception-handling-available",
+      "order": "Q2",
+      "option": "refund",
+      "at": 11
+    }
+  ],
+  "replays": [
+    {
+      "id": "group-in-east",
+      "decisionAt": 11,
+      "after": [
+        {
+          "id": "ga1",
+          "kind": "accepted-slot",
+          "order": "Q1",
+          "dock": "dock-east",
+          "at": 12
+        },
+        {
+          "id": "ga2",
+          "kind": "docked",
+          "order": "Q1",
+          "dock": "dock-east",
+          "cage": "C2",
+          "idIn": [
+            "P1",
+            "P2"
+          ],
+          "at": 13,
+          "shift": "peak"
+        },
+        {
+          "id": "ga3",
+          "kind": "missed-window",
+          "order": "Q2",
+          "at": 14
+        },
+        {
+          "id": "ga4",
+          "kind": "refund-accepted",
+          "order": "Q2",
+          "at": 15
+        },
+        {
+          "id": "ga5",
+          "kind": "next-entry-request",
+          "order": "Q3",
+          "line": "aux",
+          "at": 16
+        }
+      ]
+    },
+    {
+      "id": "independent-in-east",
+      "decisionAt": 11,
+      "after": [
+        {
+          "id": "gb1",
+          "kind": "accepted-slot",
+          "order": "Q2",
+          "dock": "dock-east",
+          "at": 12
+        },
+        {
+          "id": "gb2",
+          "kind": "docked",
+          "order": "Q2",
+          "dock": "dock-east",
+          "cage": "C2",
+          "idIn": [
+            "P3"
+          ],
+          "at": 13,
+          "shift": "peak"
+        },
+        {
+          "id": "gb3",
+          "kind": "fallback-accepted",
+          "order": "Q1",
+          "dock": "dock-west",
+          "at": 14
+        },
+        {
+          "id": "gb4",
+          "kind": "docked",
+          "order": "Q1",
+          "dock": "dock-west",
+          "cage": "C3",
+          "idIn": [
+            "P1",
+            "P2"
+          ],
+          "at": 17,
+          "shift": "late"
+        },
+        {
+          "id": "gb5",
+          "kind": "next-entry-request",
+          "order": "Q3",
+          "line": "main",
+          "at": 16
+        }
+      ]
     }
   ]
 }
