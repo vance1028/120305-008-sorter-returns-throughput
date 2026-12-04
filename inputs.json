@@ -135,6 +135,99 @@
       "parcel": "P3",
       "line": "aux",
       "at": 9
+    },
+    {
+      "id": "en4",
+      "kind": "ready-for-dock",
+      "parcel": "P2",
+      "line": "main",
+      "at": 11
+    },
+    {
+      "id": "en5",
+      "kind": "ready-for-dock",
+      "parcel": "P3",
+      "line": "aux",
+      "at": 11
+    }
+  ],
+  "cages": [
+    {
+      "id": "C1",
+      "accepts": [
+        "Q1",
+        "Q2"
+      ],
+      "capacity": 2
+    },
+    {
+      "id": "C2",
+      "accepts": [
+        "Q1",
+        "Q2"
+      ],
+      "capacity": 2,
+      "handoverSpans": [
+        [
+          11,
+          14
+        ]
+      ]
+    },
+    {
+      "id": "C3",
+      "accepts": [
+        "Q1"
+      ],
+      "capacity": 2,
+      "handoverSpans": [
+        [
+          16,
+          18
+        ]
+      ]
+    }
+  ],
+  "commitments": [
+    {
+      "id": "q1-early",
+      "order": "Q1",
+      "acceptedAt": 2,
+      "preferredUntil": 14,
+      "fallbackUntil": 18,
+      "fallbackAllowed": true
+    },
+    {
+      "id": "q2-early",
+      "order": "Q2",
+      "acceptedAt": 8,
+      "preferredUntil": 14,
+      "fallbackUntil": 18,
+      "fallbackAllowed": false
+    }
+  ],
+  "dockSlots": [
+    {
+      "id": "dock-east",
+      "cages": [
+        "C2"
+      ],
+      "span": [
+        11,
+        14
+      ],
+      "uses": 1
+    },
+    {
+      "id": "dock-west",
+      "cages": [
+        "C3"
+      ],
+      "span": [
+        16,
+        18
+      ],
+      "uses": 1
     }
   ]
 }
