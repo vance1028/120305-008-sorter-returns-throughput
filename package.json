@@ -7,6 +7,11 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "station": "node tools/station.mjs inputs.json",
+    "split": "node tools/split-channels.mjs inputs.json .tmp/channels",
+    "demo": "node tools/demo.mjs",
+    "serve": "node src/order-service.mjs --port 3210 --seed inputs.json",
+    "gateway": "node src/device-access.mjs --config gateway.config.example.json"
   }
 }

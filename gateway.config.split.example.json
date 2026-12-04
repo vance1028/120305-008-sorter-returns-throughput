@@ -1,0 +1,28 @@
+{
+  "apiUrl": "http://127.0.0.1:3210",
+  "checkpointFile": ".tmp/gateway-checkpoints-split.json",
+  "reconnectMs": 1000,
+  "stations": [
+    {
+      "name": "readheads",
+      "channel": "readheads",
+      "host": "127.0.0.1",
+      "port": 4111,
+      "streams": ["sorter"]
+    },
+    {
+      "name": "line",
+      "channel": "line",
+      "host": "127.0.0.1",
+      "port": 4112,
+      "streams": ["lines", "entry", "chutes", "cages", "dockSlots"]
+    },
+    {
+      "name": "team",
+      "channel": "team",
+      "host": "127.0.0.1",
+      "port": 4113,
+      "streams": ["orders", "commitments", "manual", "allocatorFacts", "replays"]
+    }
+  ]
+}

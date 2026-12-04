@@ -1,0 +1,28 @@
+{
+  "apiUrl": "http://127.0.0.1:3210",
+  "checkpointFile": ".tmp/gateway-checkpoints.json",
+  "reconnectMs": 1000,
+  "stations": [
+    {
+      "name": "readheads-terminal",
+      "channel": "readheads",
+      "host": "127.0.0.1",
+      "port": 4101,
+      "streams": ["sorter"]
+    },
+    {
+      "name": "line-terminal",
+      "channel": "line",
+      "host": "127.0.0.1",
+      "port": 4101,
+      "streams": ["lines", "entry", "chutes", "cages", "dockSlots"]
+    },
+    {
+      "name": "team-terminal",
+      "channel": "team",
+      "host": "127.0.0.1",
+      "port": 4101,
+      "streams": ["orders", "commitments", "manual", "allocatorFacts", "replays"]
+    }
+  ]
+}

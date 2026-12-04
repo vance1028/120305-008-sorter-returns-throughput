@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨境分拣峰时办理台</title>
+<style>
+  :root { --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155; --txt:#e2e8f0; --muted:#94a3b8;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --info:#38bdf8; --accent:#6366f1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:14px 20px; background:linear-gradient(90deg,#1e1b4b,#1e293b); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .meta { color:var(--muted); font-size:12px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.warn { color:var(--warn); border-color:var(--warn); }
+  .pill.bad { color:var(--bad); border-color:var(--bad); } .pill.info { color:var(--info); border-color:var(--info); }
+  main { padding:16px 20px 60px; display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; grid-column:span 12; }
+  .card h2 { font-size:14px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .card h2 .sub { color:var(--muted); font-weight:400; font-size:12px; }
+  .col-4 { grid-column:span 4; } .col-6 { grid-column:span 6; } .col-8 { grid-column:span 8; }
+  @media (max-width:1100px){ .col-4,.col-6,.col-8{ grid-column:span 12; } }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  code,.mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:4px; background:var(--panel2); border:1px solid var(--line); margin:1px 2px; font-size:11.5px; }
+  .tag.q { color:#c4b5fd; border-color:#4c1d95; } .tag.p { color:#7dd3fc; border-color:#0c4a6e; }
+  .tag.g { color:#86efac; border-color:#14532d; } .tag.r { color:#fca5a5; border-color:#7f1d1d; }
+  .grid-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  form.act { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  form.act h3 { margin:0 0 8px; font-size:13px; color:var(--info); }
+  label { display:block; font-size:11.5px; color:var(--muted); margin:6px 0 2px; }
+  input,select { width:100%; padding:6px 8px; background:#0b1220; color:var(--txt); border:1px solid var(--line); border-radius:6px; font-size:12.5px; }
+  button { margin-top:8px; width:100%; padding:7px 10px; border:0; border-radius:6px; background:var(--accent); color:white; font-size:13px; cursor:pointer; }
+  button:hover { filter:brightness(1.15); } button.secondary { background:#475569; } button.danger { background:#b91c1c; }
+  #toast { position:fixed; right:16px; bottom:16px; max-width:420px; display:flex; flex-direction:column; gap:8px; z-index:50; }
+  .toast { padding:10px 14px; border-radius:8px; background:#0b1220; border:1px solid var(--line); box-shadow:0 8px 30px #0008; font-size:13px; white-space:pre-wrap; }
+  .toast.ok { border-color:var(--ok); } .toast.err { border-color:var(--bad); }
+  .muted { color:var(--muted); } .small { font-size:12px; }
+  .bar { height:8px; background:#0b1220; border-radius:999px; overflow:hidden; margin-top:4px; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#6366f1); }
+  .notice { border-left:3px solid var(--warn); background:var(--panel2); padding:8px 10px; border-radius:0 6px 6px 0; margin:6px 0; font-size:12.5px; }
+  .notice.cleared { border-color:var(--ok); }
+  .decision-opt { border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0; background:var(--panel2); }
+  .decision-opt.rec { border-color:var(--ok); box-shadow:0 0 0 1px var(--ok) inset; }
+  details { margin-top:6px; } summary { cursor:pointer; color:var(--info); font-size:12.5px; }
+  .scroll { max-height:340px; overflow:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📦 跨境分拣峰时办理台</h1>
+  <span class="meta">合成设备数据 · 回环本地服务 · 不控制真实输送带</span>
+  <span class="pill info" id="clock">时钟 -</span>
+  <span class="pill" id="shift">班次 -</span>
+  <span style="flex:1"></span>
+  <button class="secondary" style="width:auto;margin:0" onclick="refresh()">立即刷新</button>
+</header>
+
+<main>
+  <section class="card col-12">
+    <h2>① t=11 峰时窗口决策 <span class="sub" id="decisionAt"></span></h2>
+    <div id="decision"><span class="muted">加载决策分析…</span></div>
+  </section>
+
+  <section class="card col-8">
+    <h2>② 分拣单办理 <span class="sub">完成量/费用只认独立笼车交接</span></h2>
+    <div class="scroll"><table id="orders"><thead><tr>
+      <th>工单</th><th>合包</th><th>状态</th><th>已交/应交</th><th>未交份额</th><th>承诺与改约</th><th>计件依据</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card col-4">
+    <h2>③ 通知板 <span class="sub">清格/交接联动</span></h2>
+    <div id="notices" class="scroll" style="max-height:420px"><span class="muted">暂无通知</span></div>
+  </section>
+
+  <section class="card col-4">
+    <h2>④ 线体可进（输送能力，独立于笼车）</h2>
+    <table id="lines"><thead><tr><th>线</th><th>merge</th><th>槽位负载</th><th>可进</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card col-4">
+    <h2>⑤ 笼车/交接点可收（独立状态）</h2>
+    <div class="scroll"><table id="docks"><thead><tr><th>窗口</th><th>时段/班</th><th>占用</th><th>受理笼车</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card col-4">
+    <h2>⑥ 实物与保管</h2>
+    <div class="scroll"><table id="parcels"><thead><tr><th>包号</th><th>工单</th><th>状态/位置</th><th>保管人</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card col-6">
+    <h2>⑦ 值班员操作</h2>
+    <div class="grid-actions">
+      <form class="act" onsubmit="return act('/api/reservations',{orderId:'Q1',dockId:'dock-east',at:11,shift:'peak',by:'duty-lead'},'已为 Q1 成组单保留东点')">
+        <h3>为成组单保留东点</h3>
+        <div class="small muted">Q1 + dock-east（一窗一单，ga1 路径）</div>
+        <button>保留 Q1 → dock-east</button>
+      </form>
+      <form class="act" onsubmit="return act('/api/reservations',{orderId:'Q2',dockId:'dock-east',at:11,shift:'peak',by:'duty-lead'},'已为 Q2 独立件保留东点')">
+        <h3>为独立件保留东点</h3>
+        <div class="small muted">Q2 + dock-east（gb1 路径；会挤掉 Q1 首选窗）</div>
+        <button class="secondary">保留 Q2 → dock-east</button>
+      </form>
+      <form class="act" onsubmit="return act('/api/fallback/offer',{orderId:'Q1',dockId:'dock-west',at:11,by:'duty-lead'},'已向客户提出 Q1 西点后续时窗（待确认）')">
+        <h3>提出成组改约时窗（a5）</h3>
+        <label>目标窗口</label><select name="dock" id="offerDock"><option value="dock-west">dock-west [16,18] late</option></select>
+        <button class="secondary">仅提议，不生效</button>
+      </form>
+      <form class="act" onsubmit="return act('/api/fallback/accept',{orderId:'Q1',dockId:'dock-west',at:14,by:'customer'},'客户已确认 Q1 西点改约（gb3）')">
+        <h3>客户确认改约（gb3）</h3>
+        <div class="small muted">确认后才成为本次新安排并占西点</div>
+        <button>客户接受 Q1 → dock-west</button>
+      </form>
+      <form class="act" onsubmit="return handoverForm(this)">
+        <h3>登记笼车交接（权威计件）</h3>
+        <label>工单 orderId</label><input name="orderId" value="Q1" required>
+        <label>笼车 cageId</label><input name="cageId" value="C2" required>
+        <label>交接窗口 dockId（可空自动匹配）</label><input name="dockId" value="dock-east">
+        <label>包号 idIn（逗号分隔）</label><input name="idIn" value="P1,P2" required>
+        <label>业务时间 at</label><input name="at" type="number" value="13">
+        <label>班次 shift</label><input name="shift" value="peak">
+        <button>登记 docked 交接</button>
+      </form>
+      <form class="act" onsubmit="return liftForm(this)">
+        <h3>登记人工捞取（含归属未明包）</h3>
+        <label>线 line</label><input name="line" value="loop">
+        <label>格序 slot</label><input name="slot" type="number" value="1" required>
+        <label>循环 boot（可空）</label><input name="boot" value="u2">
+        <label>包号 parcel（可空=归属未明）</label><input name="parcel" placeholder="留空则生成 P-UNKNOWN">
+        <label>保管人 holder</label><input name="holder" value="王班">
+        <label>时间 at</label><input name="at" type="number" value="12">
+        <button class="danger">捞起并登记新一轮交接+清格通知</button>
+      </form>
+      <form class="act" onsubmit="return act('/api/shift-change',{fromShift:'peak',toShift:'late',at:14,by:'late-desk'},'已交接至 late 班')">
+        <h3>班次交接</h3>
+        <div class="small muted">既有 accepted-slot 跨班持续有效</div>
+        <button class="secondary">peak → late</button>
+      </form>
+      <form class="act" onsubmit="return entryForm(this)">
+        <h3>下一次投放请求（查可用量）</h3>
+        <label>工单 orderId（新单可填 Q3）</label><input name="orderId" value="Q3">
+        <label>投放线 line</label><select name="line"><option>main</option><option>loop</option><option>aux</option></select>
+        <label>时间 at</label><input name="at" type="number" value="16">
+        <button>查询线体/笼车双状态并登记</button>
+      </form>
+      <form class="act" onsubmit="return resetAll()">
+        <h3>重置现场</h3>
+        <div class="small muted">清空当前办理状态（若服务以 --seed 启动可重新载入）</div>
+        <button class="danger">重置 / 重新播种</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card col-6">
+    <h2>⑧ 投放请求记录与成组暂存</h2>
+    <h3 class="small muted" style="margin:4px 0">投放请求应答</h3>
+    <div class="scroll" style="max-height:220px"><table id="requests"><thead><tr><th>id</th><th>工单</th><th>线@时</th><th>线体</th><th>交接</th></tr></thead><tbody></tbody></table></div>
+    <h3 class="small muted" style="margin:10px 0 4px">成组未齐只能暂存的件</h3>
+    <table id="staging"><thead><tr><th>工单</th><th>件</th><th>原因</th><th>状态/保管</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const API = '';
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+function toast(msg, ok){ const box=document.getElementById('toast'); const el=document.createElement('div'); el.className='toast '+(ok===false?'err':'ok'); el.textContent=msg; box.appendChild(el); setTimeout(()=>el.remove(), 6000); }
+async function api(path, opts){ const res=await fetch(API+path, opts); const j=await res.json().catch(()=>({})); if(!res.ok){ const e=new Error(j.error||('HTTP '+res.status)); e.code=j.code; e.details=j.details; throw e; } return j; }
+async function act(path, body, okMsg){ try{ const r=await api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); toast(okMsg+'\n'+(r.error||''), true); await refresh(); }catch(e){ toast('操作被拒绝：'+e.message+(e.code?' ['+e.code+']':''), false); } return false; }
+function formBody(f){ const o={}; new FormData(f).forEach((v,k)=>{ if(v!=='') o[k]=v; }); for(const k of ['at','slot']) if(o[k]!=null) o[k]=Number(o[k]); if(o.idIn) o.idIn=o.idIn.split(',').map(s=>s.trim()).filter(Boolean); if(o.boot==='') delete o.boot; return o; }
+async function handoverForm(f){ const b=formBody(f); if(!b.dockId) delete b.dockId; return act('/api/handovers', b, '笼车交接已登记（计件依据）'); }
+async function liftForm(f){ return act('/api/manual-lift', formBody(f), '人工捞取已登记，清格通知已生成'); }
+async function entryForm(f){ const r = await act('/api/entry-request', formBody(f), '投放请求已登记并给出双状态可用量'); return r; }
+async function resetAll(){ try{ await api('/api/reset',{method:'POST'}); try{ await api('/api/reseed',{method:'POST'}); }catch(e){} toast('现场已重置', true); await refresh(); }catch(e){ toast('重置失败：'+e.message,false); } return false; }
+
+function statusPill(s){ const map={completed:['ok','完成'],refunded:['bad','已退款'],missed:['bad','已错过'],partial:['warn','部分交接'],ready:['info','就绪'],'in-progress':['','办理中'],new:['','新单']}; const [cls,txt]=map[s]||['',s]; return '<span class="pill '+cls+'">'+esc(txt||s)+'</span>'; }
+
+async function refresh(){
+  let s; try { s = await api('/api/state'); } catch(e){ return; }
+  document.getElementById('clock').textContent = '业务时钟 t='+s.now;
+  document.getElementById('shift').textContent = '班次：'+(s.currentShift||'未交接');
+  // orders
+  document.querySelector('#orders tbody').innerHTML = s.orders.map(o=>{
+    const acc = o.arrangements.map(a=>'<span class="tag '+(a.kind==='fallback'?'q':'')+'">'+esc(a.kind)+' '+esc(a.status)+(a.window?' ['+a.window[0]+','+a.window[1]+')':'')+'</span>').join('');
+    const ev = o.handovers.map(h=>'<span class="tag g">'+esc(h.id)+' '+esc(h.cageId)+'['+esc(h.parcels.join('+'))+']@'+h.at+'</span>').join('');
+    return '<tr><td class="mono"><b>'+esc(o.id)+'</b></td><td>'+(o.mustGroup?'<span class="tag q">必须合包·同班</span>':'<span class="tag">独立件</span>')+'</td>'+
+      '<td>'+statusPill(o.status)+'</td><td>'+o.deliveredCount+'/'+o.qty+(o.groupHandover?' <span class="tag g">成组一次交</span>':'')+'</td>'+
+      '<td class="mono">'+(o.missing.length?esc(o.missing.join(',')):'<span class="muted">无</span>')+'</td>'+
+      '<td>'+acc+'</td><td>'+(ev||'<span class="muted">无笼车交接证据</span>')+'</td></tr>';
+  }).join('');
+  // lines
+  document.querySelector('#lines tbody').innerHTML = s.lines.map(l=>{
+    const pct = l.capacitySlots? Math.min(100, l.occupiedSlots/l.capacitySlots*100):0;
+    return '<tr><td class="mono"><b>'+esc(l.lineId)+'</b><br><span class="muted">merge='+esc(l.merge??'无')+'</span></td>'+
+      '<td>'+l.occupiedSlots+'/'+l.capacitySlots+(l.cellUnits.some(c=>c.unknown)?' <span class="tag r">含未明格</span>':'')+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div></td>'+
+      '<td>'+(l.canEnter?'<span class="pill ok">可进</span>':'<span class="pill bad">槽满</span>')+'</td></tr>';
+  }).join('');
+  // docks
+  document.querySelector('#docks tbody').innerHTML = s.docks.map(d=>{
+    const occ = d.acceptances.filter(a=>a.status!=='cancelled').map(a=>'<span class="tag '+(a.status==='handed'?'g':'q')+'">'+esc(a.orderId)+' '+esc(a.status)+'@'+a.acceptedAt+' '+esc(a.shift||'')+'</span>').join('') || '<span class="muted">空闲</span>';
+    const cages = d.cages.map(c=>'<span class="tag p">'+esc(c.cageId)+' 受理['+esc(c.accepts.join(','))+'] 余格='+(c.remainingPieces==null?'?':c.remainingPieces)+'</span>').join('');
+    return '<tr><td class="mono"><b>'+esc(d.dockId)+'</b></td><td>['+d.span[0]+','+d.span[1]+')<br><span class="muted">'+esc(d.shift)+'班 配额'+d.quota+'</span></td><td>'+occ+'</td><td>'+cages+'</td></tr>';
+  }).join('');
+  // parcels
+  document.querySelector('#parcels tbody').innerHTML = s.parcels.map(p=>{
+    const loc = p.location ? (p.location.kind+(p.location.line?':'+p.location.line:'')+(p.location.slot!=null?'/格'+p.location.slot:'')+(p.location.cage?'/'+p.location.cage:'')) : '-';
+    return '<tr><td class="mono"><b>'+esc(p.id)+'</b>'+(p.pulses.length?' <span class="tag">脉冲×'+p.pulses.length+'</span>':'')+'</td><td class="mono">'+esc(p.orderId||'未绑定')+'</td><td>'+esc(p.status)+'<br><span class="muted">'+esc(loc)+'</span></td><td>'+esc(p.custodian?.holder||'—')+'</td></tr>';
+  }).join('');
+  // notices
+  document.getElementById('notices').innerHTML = s.notices.length ? s.notices.slice().reverse().map(n=>
+    '<div class="notice '+(n.kind==='cell-cleared'?'cleared':'')+'"><b>'+esc(n.kind)+' @t='+n.at+'</b><br>'+esc(n.message)+
+    (n.lineLoadAfter?'<br><span class="small muted">清后负载：'+n.lineLoadAfter.occupiedSlots+'/'+n.lineLoadAfter.capacitySlots+'（空闲 '+n.lineLoadAfter.freeSlots+'）</span>':'')+'</div>').join('')
+    : '<span class="muted">暂无通知</span>';
+  // requests
+  document.querySelector('#requests tbody').innerHTML = s.entryRequests.slice().reverse().map(r=>
+    '<tr><td class="mono">'+esc(r.id)+'</td><td class="mono">'+esc(r.orderId||'-')+'</td><td>'+esc(r.line)+'@'+r.at+'</td>'+
+    '<td>'+(r.response.line.canEnter?'<span class="pill ok">可进</span>':'<span class="pill bad">满</span>')+'</td>'+
+    '<td>'+(r.response.hasCompliantHandover?'<span class="pill ok">有合规交接</span>':'<span class="pill warn">无合规交接</span>')+'</td></tr>').join('')
+    || '<tr><td colspan="5" class="muted">暂无投放请求</td></tr>';
+  // staging
+  const STAGE_REASON = {
+    'group-not-complete-pieces-staged': '成组未齐：件在途/暂存',
+    'awaiting-confirmed-fallback-window': '已改约：等客户确认的后续窗口',
+    'awaiting-handover-position': '已齐备：等交接位置',
+  };
+  document.querySelector('#staging tbody').innerHTML = s.staging.map(g=>
+    '<tr><td class="mono">'+esc(g.orderId)+'</td><td class="mono">'+esc(g.parcelId)+'</td><td class="small">'+esc(STAGE_REASON[g.reason]||g.reason)+(g.reservedDock?' <span class="tag q">'+esc(g.reservedDock)+'</span>':'')+'</td><td>'+esc(g.status||'')+' / '+esc(g.custodian||'无保管人')+'</td></tr>').join('')
+    || '<tr><td colspan="4" class="muted">无暂存件</td></tr>';
+  // decision
+  try { const d = await api('/api/decision?at=11'); renderDecision(d); } catch(e){}
+}
+
+function renderDecision(d){
+  document.getElementById('decisionAt').textContent = '决策时点 t='+d.at+' · 窗口终点不含';
+  let html = '<div class="small muted" style="margin-bottom:8px">推荐：<span class="pill ok">'+esc(d.recommendation)+'</span>　'+esc(d.rationale[0])+'</div>';
+  html += d.resolutions.map(r=>'<div class="decision-opt '+(r.id===d.recommendation?'rec':'')+'"><h3 style="margin:0 0 6px">'+esc(r.label)+' <span class="pill '+(r.feasible?'ok':'bad')+'">'+(r.feasible?'可行':'不可行')+'</span></h3>'+
+    '<table><tbody>'+Object.entries(r.outcomes).map(([k,v])=>'<tr><th style="width:60px">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+
+    (r.independentDuringReservation?'<div class="notice"><b>保留期间独立件核查：</b>'+esc(r.independentDuringReservation.answer)+'<details><summary>各去处</summary><table><tbody>'+
+      r.independentDuringReservation.destinations.map(x=>'<tr><td class="mono">'+esc(x.dockId)+' ['+x.span[0]+','+x.span[1]+') '+esc(x.shift)+'</td><td>'+(x.compliant?'<span class="pill ok">合规</span>':'<span class="pill bad">'+esc(x.blockedReasons.join(','))+'</span>')+'</td></tr>').join('')+
+      '</tbody></table></details></div>':'')+
+    (r.groupFallbackPath?'<div class="small muted">成组补班路径：'+esc(r.groupFallbackPath.futureDock.dockId)+' ['+r.groupFallbackPath.futureDock.span.join(',')+') '+esc(r.groupFallbackPath.futureDock.shift)+'；需客户确认（'+r.groupFallbackPath.requiresCustomerAcceptance+'）</div>':'')+
+    '<div class="small muted">后续：'+esc(r.expectedFollowUp)+'</div></div>').join('');
+  document.getElementById('decision').innerHTML = html;
+}
+
+refresh();
+setInterval(refresh, 2500);
+</script>
+</body>
+</html>

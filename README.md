@@ -24,3 +24,24 @@ cages 的 accepts 说明可收工单以及一次实际交接的件量。dockSlot
 allocatorFacts 给同一决策时点的现场记录，到达顺序为数组顺序。ready-together 明确班组实持的件可一起交接；已收到 accepted-slot 的窗口不能被另一单占用。客户同意的改约可以给成组两件新班次，原班次承诺仍留历史。若窗口不足且暂无其他可行安排，客户可以重新确认补班或退款，结果须区分原承诺和补救。replays 为两个可分别使用的后续现场来件，不同时发生，且不与原历史 d2 混用。检查时把选择前 allocatorFacts 和前序资料用于同一次决策，各自追加一组现场后续。
 
 a5 只是可以向客户提出后续时窗，gb3 才是本次改约接受。后续来件按各数组顺序输入，gb5 在 gb4 的实际交接前办理。已有历史 d2 单独用于核对部分实交。
+
+## 实现：分拣单办理服务与独立设备接入服务
+
+本仓库已用 Node.js 24（零第三方依赖）实现上述资料协议之上的办理系统，完整规则追溯与 API 见 [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md)。
+
+- `src/engine.mjs`：分拣单办理核心。只认独立笼车交接计完成/计费；读头脉冲、闸门应答、满格、收讫均不计；同包多读头与同格跨 boot 循环按实物去重；断连补来的旧脉冲保留证据但不复活负载；未明回流格仍占实际槽位但不判全线满；人工捞取未明包登记新一轮交接并产出 `cell-cleared` 通知；`accepted-slot` 跨班持久，换笼车/换班不能重许；成组改约须客户 `fallback-accepted` 才生效，原承诺留史；线体可进与笼车可收分开计算。
+- `src/allocator.mjs`：t=11 决策分析，给出“东点给成组 Q1（保留期间 Q2 无合规去处→退款）”与“东点给独立 Q2（Q1 经客户确认改约西点）”两个可行取舍。
+- `src/protocol.mjs` / `src/gateway.mjs` / `src/device-access.mjs`：独立设备接入服务，TCP 行协议客户端、分页游标、检查点、断连重连续读、`stream#id` 去重，支持读头/分拣线/班组三个拆分终端分别接入并转发办理服务。
+- `src/http-server.mjs` / `src/order-service.mjs` / `public/console.html`：值班员 HTTP API 与中文控制台（订单、双状态容量、承诺占位、保管链、暂存、通知、操作按钮）。
+- `tools/demo.mjs`：用真实 TCP+HTTP 跑两个 replay 分支、d2 核对、未明格清格联动与跨班拒许，全部断言通过才退出 0。
+- `test/`：`npm test` 共 21 个用例（含原有 `station.test.mjs`）。
+
+```bash
+npm test          # 全部自动化验收
+npm run demo      # 端到端场景演示（中文报告）
+npm run serve     # 办理服务 + 控制台：http://127.0.0.1:3210/（以 t=11 决策切片播种）
+npm run demo      # 也可直接 node tools/demo.mjs
+npm run split     # 拆分 readheads/line/team 三个终端资料到 .tmp/channels
+```
+
+三终端部署与网关配置示例见 `gateway.config.split.example.json` 和 `docs/IMPLEMENTATION.md` 第 5 节。所有标识与数据均为合成本地数据，不控制实际输送带。
