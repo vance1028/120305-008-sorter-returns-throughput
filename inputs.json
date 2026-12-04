@@ -364,6 +364,13 @@
           "at": 14
         },
         {
+          "id": "gb5",
+          "kind": "next-entry-request",
+          "order": "Q3",
+          "line": "main",
+          "at": 16
+        },
+        {
           "id": "gb4",
           "kind": "docked",
           "order": "Q1",
@@ -375,13 +382,6 @@
           ],
           "at": 17,
           "shift": "late"
-        },
-        {
-          "id": "gb5",
-          "kind": "next-entry-request",
-          "order": "Q3",
-          "line": "main",
-          "at": 16
         }
       ]
     }
